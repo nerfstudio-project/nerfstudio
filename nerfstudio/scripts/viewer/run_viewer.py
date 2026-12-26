@@ -23,7 +23,7 @@ import time
 from dataclasses import dataclass, field, fields
 from pathlib import Path
 from threading import Lock
-from typing import Literal
+from typing import Literal, Optional
 
 import tyro
 
@@ -71,7 +71,8 @@ class RunViewer:
         config.viewer = self.viewer.as_viewer_config()
         config.viewer.num_rays_per_chunk = num_rays_per_chunk
 
-        _start_viewer(config, pipeline, step)
+        base_dir = self.load_config.parent if self.load_config.parent.name else self.load_config.resolve().parent
+        _start_viewer(config, pipeline, step, base_dir=base_dir)
 
     def save_checkpoint(self, *args, **kwargs):
         """
@@ -79,15 +80,17 @@ class RunViewer:
         """
 
 
-def _start_viewer(config: TrainerConfig, pipeline: Pipeline, step: int):
+def _start_viewer(config: TrainerConfig, pipeline: Pipeline, step: int, base_dir: Optional[Path] = None):
     """Starts the viewer
 
     Args:
         config: Configuration of pipeline to load
         pipeline: Pipeline instance of which to load weights
         step: Step at which the pipeline was saved
+        base_dir: Base directory for the run. Defaults to config.get_base_dir().
     """
-    base_dir = config.get_base_dir()
+    if base_dir is None:
+        base_dir = config.get_base_dir()
     viewer_log_path = base_dir / config.viewer.relative_log_filename
     banner_messages = None
     viewer_state = None

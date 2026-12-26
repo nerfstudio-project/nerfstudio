@@ -99,7 +99,11 @@ def eval_setup(
 
     # load checkpoints from wherever they were saved
     # TODO: expose the ability to choose an arbitrary checkpoint
-    config.load_dir = config.get_checkpoint_dir()
+    relative_checkpoint_dir = config_path.parent / config.relative_model_dir
+    if relative_checkpoint_dir.is_dir():
+        config.load_dir = relative_checkpoint_dir
+    else:
+        config.load_dir = config.get_checkpoint_dir()
 
     # setup pipeline (which includes the DataManager)
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
