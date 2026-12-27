@@ -24,12 +24,12 @@ from pathlib import Path
 from typing import Callable, Literal, Optional, Tuple
 
 import torch
-import yaml
 
 from nerfstudio.configs.method_configs import all_methods
 from nerfstudio.engine.trainer import TrainerConfig
 from nerfstudio.pipelines.base_pipeline import Pipeline
 from nerfstudio.utils.rich_utils import CONSOLE
+from nerfstudio.utils.yaml_utils import load_config_yaml
 
 
 def eval_load_checkpoint(config: TrainerConfig, pipeline: Pipeline) -> Tuple[Path, int]:
@@ -87,7 +87,7 @@ def eval_setup(
         Loaded config, pipeline module, corresponding checkpoint, and step
     """
     # load save config
-    config = yaml.load(config_path.read_text(), Loader=yaml.Loader)
+    config = load_config_yaml(config_path.read_text())
     assert isinstance(config, TrainerConfig)
 
     config.pipeline.datamanager._target = all_methods[config.method_name].pipeline.datamanager._target
