@@ -56,7 +56,6 @@ import torch
 import torch.distributed as dist
 import torch.multiprocessing as mp
 import tyro
-import yaml
 
 from nerfstudio.configs.config_utils import convert_markup_to_ansi
 from nerfstudio.configs.method_configs import AnnotatedBaseConfigUnion
@@ -64,6 +63,7 @@ from nerfstudio.engine.trainer import TrainerConfig
 from nerfstudio.utils import comms, profiler
 from nerfstudio.utils.available_devices import get_available_devices
 from nerfstudio.utils.rich_utils import CONSOLE
+from nerfstudio.utils.yaml_utils import load_config_yaml
 
 DEFAULT_TIMEOUT = timedelta(minutes=30)
 
@@ -247,7 +247,7 @@ def main(config: TrainerConfig) -> None:
 
     if config.load_config:
         CONSOLE.log(f"Loading pre-set config from: {config.load_config}")
-        config = yaml.load(config.load_config.read_text(), Loader=yaml.Loader)
+        config = load_config_yaml(config.load_config.read_text())
 
     config.set_timestamp()
 
