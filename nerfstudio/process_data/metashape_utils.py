@@ -92,7 +92,9 @@ def metashape_to_json(
         s["w"] = int(resolution.get("width"))  # type: ignore
         s["h"] = int(resolution.get("height"))  # type: ignore
 
-        calib = sensor.find("calibration")
+        calib = sensor.find("calibration[@class='adjusted']")
+        if calib is None:
+            calib = sensor.find("calibration")
         if calib is None:
             assert sensor_type[0] == "spherical", "Only spherical sensors should have no intrinsics"
             s["fl_x"] = s["w"] / 2.0
